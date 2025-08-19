@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+minio
+sqlalchemy
+pandas
+pydantic

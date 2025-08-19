@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dataset Analysis Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: url('background.png') no-repeat center center fixed;
+  background-size: cover;
+  color: #1e293b;
+  margin: 0;
+  padding: 40px 20px;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+.container {
+  background: #f3f2f5;
+  max-width: 1200px;
+  width: 100%;
+  border-radius: 20px;
+  padding: 50px 60px;
+  box-shadow: 0 16px 50px rgba(11, 236, 105, 0.18);
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: box-shadow 0.4s ease;
+}
+
+.container:hover { box-shadow: 0 28px 70px rgba(30, 136, 229, 0.28); }
+
+h1 {
+  font-weight: 900;
+  font-size: 3.8rem;
+  margin-bottom: 50px;
+  letter-spacing: 2px;
+  text-align: center;
+  color: #1565c0;
+  text-shadow: 0 2px 6px rgba(21, 101, 192, 0.4);
+  display: block;
+}
+
+button#analyzeBtn {
+  background-color: #1e88e5;
+  color: white;
+  font-weight: 700;
+  font-size: 22px;
+  padding: 16px 55px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(30, 136, 229, 0.6);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease;
+  margin-bottom: 20px;
+  user-select: none;
+  width: fit-content;
+  letter-spacing: 1.1px;
+}
+
+button#analyzeBtn:hover {
+  background-color: #0c3e9b;
+  box-shadow: 0 14px 40px rgba(21, 101, 192, 0.75);
+  transform: translateY(-3px);
+}
+
+button#analyzeBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 8px 24px rgba(21, 87, 163, 0.7);
+}
+
+/* Progress bar */
+#progressContainer {
+  width: 100%;
+  max-width: 600px;
+  height: 30px;
+  background: #e0e0e0;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 30px;
+  display: none;
+  position: relative;
+}
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: #0a81288f;
+  border-radius: 12px;
+  transition: width 0.2s ease;
+  text-align: center;
+  color: rgb(255, 255, 255);
+  line-height: 30px;
+  font-weight: bold;
+}
+
+/* Ẩn chart & gallery ban đầu */
+h2[data-toggle-visible],
+#barChart, #pieChart, #horizontalBarChart,
+#trainCharts, #valCharts, #testCharts { display: none; }
+
+/* Chart chính */
+#barChart, #pieChart, #horizontalBarChart {
+  display: none;
+  margin: 0 auto 60px auto;
+  max-width: 900px;
+  max-height: 700px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border: 6px solid #2aa8b1;
+  border-radius: 20px;
+  padding: 14px;
+  background: #f0f6ff;
+  box-shadow: 0 12px 36px rgba(30, 136, 229, 0.25);
+  cursor: zoom-in;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  user-select: none;
+}
+
+#barChart:hover, #pieChart:hover, #horizontalBarChart:hover {
+  transform: scale(1.08);
+  box-shadow: 0 22px 60px rgba(30, 136, 229, 0.4);
+}
+
+/* Gallery */
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  justify-content: center;
+  margin-bottom: 70px;
+  user-select: none;
+}
+
+.gallery img {
+  width: 360px;
+  height: 360px;
+  object-fit: contain;
+  border: 4px solid hwb(152 33% 25%);
+  border-radius: 20px;
+  padding: 14px;
+  background: #e8f0ff;
+  box-shadow: 0 10px 28px rgba(13, 71, 161, 0.18);
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gallery img:hover {
+  transform: scale(1.15);
+  box-shadow: 0 18px 48px rgba(13, 71, 161, 0.35);
+}
+
+/* Lightbox */
+#lightboxOverlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  background: rgba(0,0,0,0.8);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  cursor: zoom-out;
+}
+#lightboxOverlay img {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 600px){
+  .gallery img{width:90vw;height:auto;max-height:300px;}
+  #barChart,#pieChart,#horizontalBarChart{max-height:400px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Dataset Analysis Dashboard</h1>
+  <button id="analyzeBtn">Analyze Dataset</button>
+
+  <div id="progressContainer">
+      <div id="progressBar">0%</div>
+  </div>
+
+  <h2 data-toggle-visible="true">Object per Class Chart</h2>
+  <img id="barChart" src="" alt="Bar Chart" />
+
+  <h2 data-toggle-visible="true">Class Distribution Chart</h2>
+  <img id="pieChart" src="" alt="Pie Chart" />
+
+  <h2 data-toggle-visible="true">Dataset Distribution Chart</h2>
+  <img id="horizontalBarChart" src="" alt="Horizontal Bar Chart" />
+
+  <h2 data-toggle-visible="true">Train Charts</h2>
+  <div id="trainCharts" class="gallery"></div>
+
+  <h2 data-toggle-visible="true">Validation Charts</h2>
+  <div id="valCharts" class="gallery"></div>
+
+  <h2 data-toggle-visible="true">Test Charts</h2>
+  <div id="testCharts" class="gallery"></div>
+</div>
+
+<div id="lightboxOverlay"><img src="" alt="Zoomed Chart" /></div>
+
+<script>
+const analyzeBtn = document.getElementById('analyzeBtn');
+const barChart = document.getElementById('barChart');
+const pieChart = document.getElementById('pieChart');
+const horizontalBarChart = document.getElementById('horizontalBarChart');
+const trainChartsDiv = document.getElementById('trainCharts');
+const valChartsDiv = document.getElementById('valCharts');
+const testChartsDiv = document.getElementById('testCharts');
+const progressContainer = document.getElementById('progressContainer');
+const progressBar = document.getElementById('progressBar');
+const lightboxOverlay = document.getElementById('lightboxOverlay');
+const lightboxImg = lightboxOverlay.querySelector('img');
+
+function isValidSrc(src){ return src && src.trim()!="" && !src.includes("about:blank"); }
+function addLightboxEvent(img){ img.addEventListener('click',()=>{ lightboxImg.src=img.src; lightboxOverlay.style.display='flex'; }); }
+lightboxOverlay.onclick=()=>{ lightboxOverlay.style.display='none'; lightboxImg.src=''; };
+
+function loadCharts(images){
+  trainChartsDiv.innerHTML=''; valChartsDiv.innerHTML=''; testChartsDiv.innerHTML='';
+  let hasTrain=false, hasVal=false, hasTest=false;
+
+  const barImg = images.find(f=>f.startsWith("all_") && f.includes("objects_per_class"));
+  const pieImg = images.find(f=>f.startsWith("all_") && f.includes("class_distribution"));
+  const horizontalBarImg = images.find(f=>f.includes("horizontal_bar_dataset_distribution"));
+
+  barChart.src = barImg ? `http://localhost:8080/dashboard/chart/${barImg}` : '';
+  pieChart.src = pieImg ? `http://localhost:8080/dashboard/chart/${pieImg}` : '';
+  horizontalBarChart.src = horizontalBarImg ? `http://localhost:8080/dashboard/chart/${horizontalBarImg}` : '';
+
+  images.forEach(filename=>{
+    const img=document.createElement('img');
+    img.src=`http://localhost:8080/dashboard/chart/${filename}`;
+    img.alt=filename; img.title=filename;
+    addLightboxEvent(img);
+
+    if(filename.startsWith('train_')){ trainChartsDiv.appendChild(img); hasTrain=true; }
+    else if(filename.startsWith('val_')){ valChartsDiv.appendChild(img); hasVal=true; }
+    else if(filename.startsWith('test_')){ testChartsDiv.appendChild(img); hasTest=true; }
+  });
+
+  document.querySelectorAll('h2[data-toggle-visible]').forEach(el=>{
+    const next=el.nextElementSibling; if(!next) return;
+    const id=next.id;
+    if(id==='barChart'||id==='pieChart'||id==='horizontalBarChart'){
+      const show=isValidSrc(next.src);
+      el.style.display=show?'block':'none';
+      next.style.display=show?'block':'none';
+    } else if(id==='trainCharts'){ el.style.display=hasTrain?'block':'none'; trainChartsDiv.style.display=hasTrain?'flex':'none'; }
+    else if(id==='valCharts'){ el.style.display=hasVal?'block':'none'; valChartsDiv.style.display=hasVal?'flex':'none'; }
+    else if(id==='testCharts'){ el.style.display=hasTest?'block':'none'; testChartsDiv.style.display=hasTest?'flex':'none'; }
+  });
+}
+
+analyzeBtn.onclick = ()=>{
+  progressContainer.style.display='block';
+  progressBar.style.width='0%';
+  progressBar.textContent='0%';
+
+  [barChart,pieChart,horizontalBarChart,trainChartsDiv,valChartsDiv,testChartsDiv].forEach(el=>{
+    el.style.display='none';
+    if(el.tagName==='IMG') el.src='';
+    else el.innerHTML='';
+  });
+
+  const evtSource = new EventSource('http://localhost:8080/progress');
+  evtSource.onmessage = (event)=>{
+    const [percentStr,msg] = event.data.split(';');
+    const percent = parseInt(percentStr);
+    progressBar.style.width = percent+'%';
+    progressBar.textContent = `${percent}% - ${msg}`;
+
+    if(percent>=100){
+      evtSource.close();
+      fetch('http://localhost:8080/analyze')
+        .then(res=>res.json())
+        .then(data=>{ if(data.images) loadCharts(data.images); })
+        .catch(err=>alert('Error fetching images: '+err));
+    }
+  };
+  evtSource.onerror = (err)=>{
+    console.error('SSE error:',err); evtSource.close();
+    alert('Error receiving progress from server.');
+  };
+};
+</script>
+</body>
+</html>

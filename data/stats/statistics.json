@@ -1,0 +1,54 @@
+{
+  "train": {
+    "total_images": 60,
+    "total_labels": 159,
+    "total_objects": 159,
+    "avg_objects_per_image": 2.65,
+    "objects_per_class": {
+      "1": 84,
+      "0": 23,
+      "3": 18,
+      "2": 22,
+      "4": 12
+    }
+  },
+  "val": {
+    "total_images": 20,
+    "total_labels": 51,
+    "total_objects": 51,
+    "avg_objects_per_image": 2.55,
+    "objects_per_class": {
+      "4": 17,
+      "0": 5,
+      "3": 12,
+      "1": 13,
+      "2": 4
+    }
+  },
+  "test": {
+    "total_images": 20,
+    "total_labels": 33,
+    "total_objects": 33,
+    "avg_objects_per_image": 1.65,
+    "objects_per_class": {
+      "0": 6,
+      "1": 5,
+      "4": 11,
+      "3": 10,
+      "2": 1
+    }
+  },
+  "all": {
+    "total_images": 100,
+    "total_labels": 243,
+    "total_objects": 243,
+    "avg_objects_per_image": 2.43,
+    "objects_per_class": {
+      "1": 102,
+      "0": 34,
+      "3": 40,
+      "2": 27,
+      "4": 40
+    }
+  }
+}
